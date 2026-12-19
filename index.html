@@ -1,0 +1,648 @@
+Вот готовый файл **`index.html`**, который уже полностью настроен на твою папку **`images`** с фотографиями `dom1.jpg`–`dom9.jpg` (а также поддерживает `about.jpg`, `service1.jpg`–`service3.jpg` и `step1.jpg`–`step3.jpg`, если решишь добавить их позже — пока их нет, будут аккуратные заглушки вместо «битых» иконок).
+
+### Как запустить
+1. Сохрани этот код в файл **`index.html`** внутри папки **«Мой сайт»** (рядом с папкой `images`).
+2. Открой `index.html` в браузере (или нажми **F5**, если он уже открыт).
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дмитрий Вадимов — портфолио строителя</title>
+  <meta name="description" content="Строительство, ремонт и отделка в Иркутской области. Портфолио выполненных работ и контакты.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Arial, sans-serif; color: #222; line-height: 1.6; background: #f8f9fa; }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+
+    /* Шапка сайта */
+    header { background: #1e272e; color: white; padding: 18px 0; position: sticky; top: 0; z-index: 100; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+    .logo { font-size: 20px; font-weight: bold; }
+    nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    nav a { color: white; text-decoration: none; font-size: 15px; }
+    nav a:hover { color: #f39c12; }
+
+    /* Главный экран */
+    .hero {
+      background: linear-gradient(135deg, #1e272e 0%, #2f3640 100%);
+      color: white;
+      padding: 100px 0;
+      text-align: center;
+    }
+    .hero h1 { font-size: 40px; margin-bottom: 16px; line-height: 1.2; }
+    .hero p { font-size: 18px; color: #e6e8eb; margin: 0 auto 30px; max-width: 660px; }
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; background: #f39c12; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+    .btn:hover { background: #e67e22; }
+    .btn-outline { background: transparent; border: 2px solid #f39c12; color: #f39c12; }
+    .btn-outline:hover { background: #f39c12; color: white; }
+
+    /* Общие стили секций */
+    section { padding: 65px 0; }
+    h2 { text-align: center; font-size: 28px; margin-bottom: 38px; color: #1e272e; }
+    .alt-bg { background: #eef1f5; }
+
+    /* О мастере */
+    .about-grid {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: center;
+    }
+    .about-img { width: 100%; height: 100%; min-height: 290px; object-fit: cover; display: block; background: #dfe6e9; }
+    .about-text { padding: 34px; font-size: 16px; color: #444; }
+    .about-text h3 { font-size: 22px; color: #1e272e; margin-bottom: 12px; }
+    .about-stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 20px; }
+    .stat-item strong { display: block; font-size: 22px; color: #e67e22; }
+    .stat-item span { font-size: 13px; color: #666; }
+
+    /* Сетка карточек */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .card { background: white; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+    .card h3 { margin-bottom: 10px; color: #1e272e; font-size: 19px; }
+    .card p { color: #555; font-size: 15px; }
+
+    /* Картинки и аккуратная заглушка */
+    .card-img, .photo-img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      display: block;
+      background: #cfd6dc;
+    }
+
+    /* Кликабельные карточки портфолио */
+    .portfolio-card { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; }
+    .portfolio-card:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
+    .more-link { display: inline-block; margin-top: auto; padding-top: 12px; color: #e67e22; font-weight: bold; font-size: 14px; }
+
+    /* Модальное окно */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(0,0,0,0.65);
+      color: white;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #e67e22; }
+    .modal-img { width: 100%; height: 290px; object-fit: cover; display: block; border-radius: 12px 12px 0 0; background: #cfd6dc; }
+    .modal-body { padding: 26px; }
+    .modal-body h3 { font-size: 24px; color: #1e272e; margin-bottom: 12px; }
+    .modal-specs { display: flex; flex-wrap: wrap; gap: 10px 20px; background: #f4f6f8; padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+    .modal-body h4 { font-size: 16px; margin: 16px 0 8px; color: #1e272e; }
+    .modal-body ul { padding-left: 20px; color: #444; font-size: 15px; margin-bottom: 20px; }
+    .modal-body li { margin-bottom: 6px; }
+
+    /* Этапы работы */
+    .step-num { display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background: #f39c12; color: white; border-radius: 50%; font-weight: bold; margin-bottom: 12px; }
+
+    /* Отзывы */
+    .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .review-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #1e272e;
+      color: #f39c12;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .review-meta h3 { margin-bottom: 2px; font-size: 17px; }
+    .review-project { font-size: 13px; color: #e67e22; font-weight: bold; }
+    .review-stars { color: #f39c12; font-size: 14px; margin-bottom: 8px; }
+
+    /* Контакты и подвал */
+    .contacts { background: #1e272e; color: white; text-align: center; }
+    .contacts h2 { color: white; }
+    .contacts p { margin-bottom: 10px; font-size: 18px; }
+    footer { background: #151b20; color: #95a5a6; text-align: center; padding: 16px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header>
+    <div class="container">
+      <div class="logo">МастерСтрой</div>
+      <nav>
+        <a href="#about">Обо мне</a>
+        <a href="#services">Услуги</a>
+        <a href="#portfolio">Портфолио</a>
+        <a href="#steps">Этапы</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Главный экран -->
+  <div class="hero">
+    <div class="container">
+      <h1>Строительство и ремонт под ключ</h1>
+      <p>Качественная отделка квартир, строительство частных домов и коммерческих помещений в Иркутской области с соблюдением сроков и прозрачной сметой.</p>
+      <div class="hero-buttons">
+        <a href="#portfolio" class="btn">Посмотреть работы</a>
+        <a href="#contacts" class="btn btn-outline">Получить консультацию</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Обо мне -->
+  <section id="about">
+    <div class="container">
+      <h2>О специалисте</h2>
+      <div class="about-grid">
+        <img class="about-img" src="images/about.jpg" alt="Дмитрий Вадимов" data-label="Фото мастера (images/about.jpg)" onerror="makeFallback(this)">
+        <div class="about-text">
+          <h3>Дмитрий Вадимов</h3>
+          <p>Я занимаюсь строительством и ремонтом более 15 лет. Выполняю отделочные работы, ремонт квартир и строительство частных домов, монтаж конструкций, кровли, фасадов и благоустройство. Главная задача — сделать работу качественно, понятно для заказчика и в согласованные сроки.</p>
+          <div class="about-stats">
+            <div class="stat-item">
+              <strong>15+ лет</strong>
+              <span>опыта в строительстве</span>
+            </div>
+            <div class="stat-item">
+              <strong>9+</strong>
+              <span>проектов в портфолио</span>
+            </div>
+            <div class="stat-item">
+              <strong>100%</strong>
+              <span>прозрачная смета</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Услуги -->
+  <section id="services" class="alt-bg">
+    <div class="container">
+      <h2>Мои услуги</h2>
+      <div class="grid">
+        <div class="card">
+          <img class="card-img" src="images/service1.jpg" alt="Ремонт квартир" data-label="images/service1.jpg" onerror="makeFallback(this)">
+          <h3>Ремонт квартир</h3>
+          <p>От косметического до капитального ремонта. Выравнивание стен, полы, потолки, электрика и сантехника.</p>
+        </div>
+        <div class="card">
+          <img class="card-img" src="images/service2.jpg" alt="Частные дома" data-label="images/service2.jpg" onerror="makeFallback(this)">
+          <h3>Частные дома</h3>
+          <p>Строительство коробок, кровельные работы, фасадная отделка и благоустройство участка.</p>
+        </div>
+        <div class="card">
+          <img class="card-img" src="images/service3.jpg" alt="Внутренняя отделка" data-label="images/service3.jpg" onerror="makeFallback(this)">
+          <h3>Внутренняя отделка</h3>
+          <p>Укладка плитки, покраска стен, монтаж гипсокартона и финишная чистовая отделка.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Портфолио -->
+  <section id="portfolio">
+    <div class="container">
+      <h2>Выполненные работы</h2>
+      <div class="grid">
+        <div class="card portfolio-card" onclick="openProject(0)">
+          <img class="photo-img" src="images/dom1.jpg" alt="Двухкомнатная квартира" data-label="images/dom1.jpg" onerror="makeFallback(this)">
+          <h3>Двухкомнатная квартира</h3>
+          <p><strong>Площадь:</strong> 68 м²<br><strong>Срок:</strong> 3 месяца<br>Выполнен полный ремонт с заменой коммуникаций и чистовой отделкой.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(1)">
+          <img class="photo-img" src="images/dom2.jpg" alt="Фасад загородного дома" data-label="images/dom2.jpg" onerror="makeFallback(this)">
+          <h3>Фасад загородного дома</h3>
+          <p><strong>Площадь:</strong> 140 м²<br><strong>Срок:</strong> 1,5 месяца<br>Утепление и декоративная штукатурка.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(2)">
+          <img class="photo-img" src="images/dom3.jpg" alt="Ремонт ванной комнаты" data-label="images/dom3.jpg" onerror="makeFallback(this)">
+          <h3>Ремонт ванной комнаты</h3>
+          <p><strong>Площадь:</strong> 6 м²<br><strong>Срок:</strong> 2 недели<br>Укладка керамогранита и установка сантехники.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(3)">
+          <img class="photo-img" src="images/dom4.jpg" alt="Двухэтажный коттедж из газобетона" data-label="images/dom4.jpg" onerror="makeFallback(this)">
+          <h3>Двухэтажный коттедж из газобетона</h3>
+          <p><strong>Площадь:</strong> 185 м²<br><strong>Срок:</strong> 6 месяцев<br>Строительство под ключ с утеплением, кровлей и чистовой отделкой.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(4)">
+          <img class="photo-img" src="images/dom5.jpg" alt="Каркасный дом с террасой" data-label="images/dom5.jpg" onerror="makeFallback(this)">
+          <h3>Каркасный дом с террасой</h3>
+          <p><strong>Площадь:</strong> 112 м²<br><strong>Срок:</strong> 3,5 месяца<br>Тёплый контур для круглогодичного проживания, веранда из лиственницы.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(5)">
+          <img class="photo-img" src="images/dom6.jpg" alt="Одноэтажный дом в современном стиле" data-label="images/dom6.jpg" onerror="makeFallback(this)">
+          <h3>Одноэтажный дом с панорамными окнами</h3>
+          <p><strong>Площадь:</strong> 128 м²<br><strong>Срок:</strong> 4,5 месяца<br>Утеплённый фундамент, кирпичная кладка и современный фасад.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(6)">
+          <img class="photo-img" src="images/dom7.jpg" alt="Кирпичный семейный дом" data-label="images/dom7.jpg" onerror="makeFallback(this)">
+          <h3>Кирпичный семейный дом</h3>
+          <p><strong>Площадь:</strong> 210 м²<br><strong>Срок:</strong> 7 месяцев<br>Надёжный дом с гаражом, котельной и полной разводкой инженерии.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(7)">
+          <img class="photo-img" src="images/dom8.jpg" alt="Дом из профилированного бруса" data-label="images/dom8.jpg" onerror="makeFallback(this)">
+          <h3>Дом из профилированного бруса</h3>
+          <p><strong>Площадь:</strong> 96 м²<br><strong>Срок:</strong> 3 месяца<br>Экологичный сруб, обработка антисептиком и монтаж крыши.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+        <div class="card portfolio-card" onclick="openProject(8)">
+          <img class="photo-img" src="images/dom9.jpg" alt="Загородный дом с мансардой и навесом" data-label="images/dom9.jpg" onerror="makeFallback(this)">
+          <h3>Загородный дом с мансардой и навесом</h3>
+          <p><strong>Площадь:</strong> 154 м²<br><strong>Срок:</strong> 5 месяцев<br>Постройка под ключ, благоустройство двора и отмостка по периметру.</p>
+          <span class="more-link">Подробнее о проекте →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальное окно -->
+  <div id="projectModal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()" aria-label="Закрыть">&times;</button>
+      <img id="modalImg" class="modal-img" src="" alt="Фото объекта" onerror="makeFallback(this)">
+      <div class="modal-body">
+        <h3 id="modalTitle"></h3>
+        <div class="modal-specs" id="modalSpecs"></div>
+        <p id="modalDesc"></p>
+        <h4>Выполненные работы:</h4>
+        <ul id="modalWorks"></ul>
+        <a href="#contacts" class="btn" onclick="closeModal()">Хочу похожий проект</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Этапы работы -->
+  <section id="steps" class="alt-bg">
+    <div class="container">
+      <h2>Этапы работы</h2>
+      <div class="grid">
+        <div class="card">
+          <img class="card-img" src="images/step1.jpg" alt="Заявка и консультация" data-label="images/step1.jpg" onerror="makeFallback(this)">
+          <div class="step-num">1</div>
+          <h3>Заявка и консультация</h3>
+          <p>Обсуждаем ваши задачи, пожелания, сроки и примерный бюджет.</p>
+        </div>
+        <div class="card">
+          <img class="card-img" src="images/step2.jpg" alt="Замер и смета" data-label="images/step2.jpg" onerror="makeFallback(this)">
+          <div class="step-num">2</div>
+          <h3>Замер и смета</h3>
+          <p>Выезжаю на объект и составляю понятный расчёт стоимости работ.</p>
+        </div>
+        <div class="card">
+          <img class="card-img" src="images/step3.jpg" alt="Выполнение и сдача" data-label="images/step3.jpg" onerror="makeFallback(this)">
+          <div class="step-num">3</div>
+          <h3>Выполнение и сдача</h3>
+          <p>Аккуратно выполняю все работы по плану и сдаю готовый объект.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отзывы -->
+  <section id="reviews">
+    <div class="container">
+      <h2>Отзывы клиентов</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">МИ</div>
+            <div class="review-meta">
+              <h3>Марина И.</h3>
+              <div class="review-project">Ремонт двухкомнатной квартиры</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Работой остались очень довольны. Все этапы заранее согласовали, материалы подобрали грамотно, ремонт закончили в срок.»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">ДК</div>
+            <div class="review-meta">
+              <h3>Дмитрий К.</h3>
+              <div class="review-project">Фасад загородного дома</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Делали фасад дома. Всё ровно, аккуратно и без лишних доплат. Рекомендую как надёжного мастера.»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">СП</div>
+            <div class="review-meta">
+              <h3>Сергей П.</h3>
+              <div class="review-project">Коттедж из газобетона, 185 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Дмитрий вёл строительство с фундамента до сдачи ключей. Постоянно присылал фото этапов, смета не выросла ни на рубль. Дом получился очень тёплым.»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">ЕВ</div>
+            <div class="review-meta">
+              <h3>Елена В.</h3>
+              <div class="review-project">Каркасный дом с террасой, 112 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Построили каркасный дом за одно лето. Особенно понравилась терраса из лиственницы — теперь любимое место всей семьи. Всё чисто и аккуратно.»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">АН</div>
+            <div class="review-meta">
+              <h3>Андрей Н.</h3>
+              <div class="review-project">Одноэтажный дом, 128 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Выбрали Дмитрия по рекомендации соседей и не пожалели. Грамотно посоветовал по утеплению и окнам под наш климат. Прожили первую зиму — в доме отлично!»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">ОС</div>
+            <div class="review-meta">
+              <h3>Ольга С.</h3>
+              <div class="review-project">Кирпичный дом с гаражом, 210 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Очень ответственный подход к каждому этапу. Всё чётко по чертежам, без переделок. Спасибо за прочный и красивый дом для нашей семьи!»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">ИТ</div>
+            <div class="review-meta">
+              <h3>Игорь Т.</h3>
+              <div class="review-project">Дом из бруса, 96 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Нужен был аккуратный дачный дом из бруса для круглогодичных поездок. Справились за три месяца, сделали отличную кровлю и утепление.»</p>
+        </div>
+        <div class="card">
+          <div class="review-header">
+            <div class="review-avatar">НМ</div>
+            <div class="review-meta">
+              <h3>Наталья М.</h3>
+              <div class="review-project">Дом с мансардой, 154 м²</div>
+            </div>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <p>«Настоящий профессионал с большим опытом. Помог оптимизировать расходы на материалы без потери качества. С удовольствием советую знакомым.»</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section id="contacts" class="contacts">
+    <div class="container">
+      <h2>Связаться со мной</h2>
+      <p>Телефон: +7 914 939 56 72</p>
+      <p>Email: lesnykh11@inbox.ru</p>
+      <p>Город: Иркутская область</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      © 2026 Дмитрий Вадимов — Портфолио строителя. Все права защищены.
+    </div>
+  </footer>
+
+  <script>
+    function makeFallback(img) {
+      if (img.dataset.fallbackDone) return;
+      img.dataset.fallbackDone = "1";
+      const label = img.dataset.label || img.alt || "Фото объекта";
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <rect width="800" height="500" fill="#2f3640"/>
+          <rect x="24" y="24" width="752" height="452" rx="16" fill="none" stroke="#f39c12" stroke-width="3" stroke-dasharray="10 8"/>
+          <text x="400" y="238" text-anchor="middle" fill="#f39c12" font-family="Arial, sans-serif" font-size="26" font-weight="bold">Положите фото в папку images</text>
+          <text x="400" y="282" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="22">${label}</text>
+        </svg>`;
+      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const projects = [
+      {
+        title: "Двухкомнатная квартира",
+        img: "images/dom1.jpg",
+        specs: "<span><strong>Площадь:</strong> 68 м²</span><span><strong>Срок:</strong> 3 месяца</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Комплексный капитальный ремонт квартиры под ключ: от чернового демонтажа до чистовой отделки и установки освещения.",
+        works: [
+          "Демонтаж старых покрытий и перегородок",
+          "Полная замена электропроводки и сантехники",
+          "Выравнивание стен и заливка стяжки пола",
+          "Укладка напольных покрытий и финишная покраска стен",
+          "Монтаж потолков, розеток, светильников и дверей"
+        ]
+      },
+      {
+        title: "Фасад загородного дома",
+        img: "images/dom2.jpg",
+        specs: "<span><strong>Площадь фасада:</strong> 140 м²</span><span><strong>Срок:</strong> 1,5 месяца</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Утепление и внешняя отделка частного загородного дома с защитой от сибирских морозов и влаги.",
+        works: [
+          "Подготовка и грунтование наружных стен",
+          "Монтаж утеплителя и армирующей сетки",
+          "Нанесение декоративной штукатурки",
+          "Отделка цоколя и установка отливов",
+          "Покраска влагостойкими фасадными составами"
+        ]
+      },
+      {
+        title: "Ремонт ванной комнаты",
+        img: "images/dom3.jpg",
+        specs: "<span><strong>Площадь:</strong> 6 м²</span><span><strong>Срок:</strong> 2 недели</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Современный ремонт санузла под ключ с грамотной разводкой труб, гидроизоляцией и укладкой крупноформатного керамогранита.",
+        works: [
+          "Демонтаж старой плитки и сантехники",
+          "Разводка новых труб водоснабжения и канализации",
+          "Гидроизоляция пола и мокрых зон",
+          "Укладка керамогранита и затирка швов",
+          "Установка ванны, раковины, унитаза и смесителей"
+        ]
+      },
+      {
+        title: "Двухэтажный коттедж из газобетона",
+        img: "images/dom4.jpg",
+        specs: "<span><strong>Площадь:</strong> 185 м²</span><span><strong>Срок:</strong> 6 месяцев</span><span><strong>Материал:</strong> Газобетон</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Полноценное строительство просторного двухэтажного дома для семьи из 4 человек с тёплыми стенами, энергоэффективными окнами и удобной планировкой.",
+        works: [
+          "Устройство утеплённого монолитного фундамента",
+          "Кладка несущих стен и перегородок из газобетона",
+          "Армопояса и монтаж межэтажных перекрытий",
+          "Утепление и монтаж кровли с водосточной системой",
+          "Наружная отделка фасада и установка окон",
+          "Разводка отопления, электрики и внутренняя чистовая отделка"
+        ]
+      },
+      {
+        title: "Каркасный дом с террасой",
+        img: "images/dom5.jpg",
+        specs: "<span><strong>Площадь:</strong> 112 м²</span><span><strong>Срок:</strong> 3,5 месяца</span><span><strong>Материал:</strong> Каркас / дерево</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Тёплый и экономичный в отоплении каркасный дом, рассчитанный на круглогодичное проживание в сибирском климате, с просторной открытой террасой.",
+        works: [
+          "Свайно-ростверковый фундамент",
+          "Сборка силового каркаса из сухой строганой доски",
+          "Перекрёстное утепление стен, пола и кровли (200–250 мм)",
+          "Паро- и ветровлагозащита, монтаж имитации бруса",
+          "Строительство террасы с настилом из лиственницы"
+        ]
+      },
+      {
+        title: "Одноэтажный дом с панорамными окнами",
+        img: "images/dom6.jpg",
+        specs: "<span><strong>Площадь:</strong> 128 м²</span><span><strong>Срок:</strong> 4,5 месяца</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Светлый современный одноэтажный дом без лишних лестниц: кухня-гостиная с выходом на участок, три спальни, гардеробная и котельная.",
+        works: [
+          "Заливка утеплённой фундаментной плиты",
+          "Возведение стен и утепление контура",
+          "Монтаж панорамных энергосберегающих стеклопакетов",
+          "Устройство фальцевой кровли и подшивка свесов",
+          "Отделка фасада декоративной штукатуркой и деревом"
+        ]
+      },
+      {
+        title: "Кирпичный семейный дом",
+        img: "images/dom7.jpg",
+        specs: "<span><strong>Площадь:</strong> 210 м²</span><span><strong>Срок:</strong> 7 месяцев</span><span><strong>Материал:</strong> Кирпич</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Капитальный кирпичный дом с пристроенным гаражом и отдельной котельной. Рассчитан на долгую службу и комфортное проживание нескольких поколений.",
+        works: [
+          "Земляные работы и устройство ленточного фундамента",
+          "Кладка кирпичных стен с эффективным утеплением",
+          "Устройство крыши из металлочерепицы",
+          "Монтаж секционных ворот и входных дверей",
+          "Полная разводка инженерных сетей и тёплого пола"
+        ]
+      },
+      {
+        title: "Дом из профилированного бруса",
+        img: "images/dom8.jpg",
+        specs: "<span><strong>Площадь:</strong> 96 м²</span><span><strong>Срок:</strong> 3 месяца</span><span><strong>Материал:</strong> Брус</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Экологичный и уютный загородный дом из профилированного бруса с грамотной защитой древесины и продуманной системой отопления.",
+        works: [
+          "Фундамент и укладка гидроизоляции",
+          "Сборка сруба из профилированного бруса на нагели",
+          "Утепление межвенцовых соединений и шлифовка",
+          "Обработка огнебиозащитой и покраска фасада",
+          "Монтаж кровли, окон и чистовых полов"
+        ]
+      },
+      {
+        title: "Загородный дом с мансардой и навесом",
+        img: "images/dom9.jpg",
+        specs: "<span><strong>Площадь:</strong> 154 м²</span><span><strong>Срок:</strong> 5 месяцев</span><span><strong>Регион:</strong> Иркутская область</span>",
+        desc: "Функциональный загородный дом с жилой мансардой, удобным навесом для автомобиля и обустроенной придомовой территорией.",
+        works: [
+          "Фундамент, стены и перекрытия",
+          "Утепление и отделка мансардного этажа",
+          "Строительство навеса под два автомобиля",
+          "Устройство бетонной отмостки вокруг дома",
+          "Внутренняя предчистовая и чистовая отделка помещений"
+        ]
+      }
+    ];
+
+    const modal = document.getElementById("projectModal");
+
+    function openProject(index) {
+      const p = projects[index];
+      const modalImg = document.getElementById("modalImg");
+      modalImg.dataset.fallbackDone = "";
+      modalImg.dataset.label = p.img;
+      modalImg.src = p.img;
+
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalSpecs").innerHTML = p.specs;
+      document.getElementById("modalDesc").textContent = p.desc;
+
+      const list = document.getElementById("modalWorks");
+      list.innerHTML = "";
+      p.works.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+      modal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function closeModalOnOverlay(event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    });
+  </script>
+
+</body>
+</html>
+```
